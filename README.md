@@ -1,20 +1,74 @@
+<div align="center">
+
 # Ghost Debate Engine
 
-《系统之外的幽灵》是一个中文辩论 CLI。输入一个议题，LangGraph 会让模拟黑格尔和德勒兹的两个角色轮流作答，并把每一轮发言交给下一位角色。
+**A stateful multi-agent philosophical debate CLI built on LangGraph — pitting simulated Hegel against Deleuze across structured rounds.**
 
-## 运行
+<p>
+  <a href="README_ZH.md">简体中文</a> ·
+  <a href="CODE_DECONSTRUCTION.md">源码拆解文档</a> ·
+  <a href="#state-graph-architecture">Architecture</a> ·
+  <a href="#quick-start">Quick Start</a>
+</p>
 
-需要 Python 和一个 OpenAI 兼容的模型接口。默认接口是 DeepSeek。请在当前终端设置 `OPENAI_API_KEY`。也可以通过 `OPENAI_BASE_URL` 和 `LLM_MODEL` 指定其他兼容接口和模型。
+<p>
+  <a href="https://github.com/Daemon0228/Ghost_Debate_Engine/actions/workflows/ci.yml"><img src="https://github.com/Daemon0228/Ghost_Debate_Engine/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/Orchestration-LangGraph-0f766e?style=flat-square" alt="LangGraph" />
+  <img src="https://img.shields.io/badge/License-MIT-2563eb?style=flat-square" alt="MIT License" />
+</p>
 
-```powershell
+</div>
+
+---
+
+## Overview
+
+**Ghost Debate Engine** (*《系统之外的幽灵》*) is a lightweight reference implementation of **cyclic multi-agent orchestration** using LangGraph. Given any Chinese debate topic, two distinct philosophical personas (**Hegel** vs. **Deleuze**) take turns responding while reading each other's latest arguments through a shared graph state until a deterministic round-limit stop condition is met.
+
+---
+
+## State Graph Architecture
+
+```mermaid
+flowchart LR
+    Start(("Topic Input")) --> H["Hegel Node<br/>(Dialectical Synthesis Persona)"]
+    H -->|"Append to Shared History"| D["Deleuze Node<br/>(Difference & Rhizome Persona)"]
+    D -->|"Conditional Edge:<br/>round < max_rounds"| H
+    D -->|"round >= max_rounds"| End(("Debate Complete"))
+```
+
+### Repository Structure
+
+| File | Responsibility |
+| :--- | :--- |
+| `config/prompts.py` | Persona system prompts and stylistic constraints for Hegel and Deleuze |
+| `core/state.py` | Shared `DebateState` schema passed across LangGraph transitions |
+| `core/nodes.py` | LLM invocation nodes and turn-by-turn message formatting |
+| `core/graph.py` | LangGraph `StateGraph` compilation, turn routing, and termination edge |
+| `main.py` | CLI entry point with `--max-rounds` control and streaming turn output |
+| `CODE_DECONSTRUCTION.md` | Deep-dive walkthrough of graph state design and multi-agent control flow |
+
+---
+
+## Quick Start
+
+Requires Python 3.10+ and any OpenAI-compatible API endpoint (defaults to DeepSeek):
+
+```bash
 python -m pip install -r requirements.txt
+
+# Configure your OpenAI-compatible endpoint
+export OPENAI_API_KEY="your-api-key"
+# Optional overrides:
+# export OPENAI_BASE_URL="https://api.deepseek.com"
+# export LLM_MODEL="deepseek-chat"
+
 python main.py "当 AI 能替人写作，写作课应该考什么？" --max-rounds 2
 ```
 
-## 代码
+> All statements are model-generated simulations for experimental multi-agent interaction.
 
-- `config/prompts.py` 定义两位角色的提示词。
-- `core/graph.py` 编排辩论、共享历史和停止条件。
-- `main.py` 接收议题并逐轮打印发言。
+## License
 
-详细说明见[源码拆解](CODE_DECONSTRUCTION.md)。角色发言由模型生成，属于模拟辩论。
+Released under the [MIT License](LICENSE).
